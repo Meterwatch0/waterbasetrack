@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Employee Billing Dashboard</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #6c63ff;
+      --primary-dark: #5a52d5;
+      --secondary: #ff6584;
+      --accent: #36d1dc;
+      --dark-bg: #121212;
+      --dark-surface: #1e1e1e;
+      --dark-card: #252525;
+      --dark-border: #333333;
+      --light-text: #e0e0e0;
+      --lighter-text: #ffffff;
+      --muted-text: #a0a0a0;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --danger: #f87171;
+      --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      --hover-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+      --transition: all 0.3s ease;
+      --glass-bg: rgba(255, 255, 255, 0.05);
+      --glass-border: rgba(255, 255, 255, 0.1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--dark-bg) 0%, #1a1a2e 100%);
+      color: var(--light-text);
+      min-height: 100vh;
+      padding-bottom: 20px;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 30px;
+      background: var(--dark-surface);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--dark-border);
+    }
+
+    .navbar-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: var(--lighter-text);
+    }
+
+    .logo i {
+      font-size: 1.8rem;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .add-btn, .status-btn, .logout-btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .add-btn {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+    }
+
+    .add-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(108, 99, 255, 0.4);
+    }
+
+    .status-btn {
+      background: var(--glass-bg);
+      color: var(--light-text);
+      text-decoration: none;
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(5px);
+    }
+
+    .status-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .logout-btn {
+      background: linear-gradient(135deg, var(--danger), #ef4444);
+      color: white;
+      box-shadow: 0 4px 15px rgba(248, 113, 113, 0.3);
+    }
+
+    .logout-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(248, 113, 113, 0.4);
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    /* Header */
+    .header {
+      padding: 40px 30px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+      color: var(--lighter-text);
+      background: linear-gradient(to right, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: 0 0 20px rgba(108, 99, 255, 0.3);
+    }
+
+    .header p {
+      color: var(--muted-text);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* Dashboard Grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 25px;
+      padding: 0 30px;
+      margin-top: 20px;
+    }
+
+    /* Meter Card */
+    .meter-card {
+      background: var(--dark-card);
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: var(--card-shadow);
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--dark-border);
+    }
+
+    .meter-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(108, 99, 255, 0.05), rgba(54, 209, 220, 0.05));
+      z-index: -1;
+    }
+
+    .meter-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--hover-shadow);
+      border-color: rgba(108, 99, 255, 0.3);
+    }
+
+    .meter-card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(to right, var(--primary), var(--accent));
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .username {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--lighter-text);
+    }
+
+    .role {
+      color: var(--muted-text);
+      padding: 4px 12px;
+      background: var(--glass-bg);
+      border-radius: 20px;
+      font-size: 0.9rem;
+      border: 1px solid var(--glass-border);
+    }
+
+    .meter-data {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .data-item {
+      display: flex;
+      flex-direction: column;
+      padding: 15px;
+      background: var(--glass-bg);
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(5px);
+    }
+
+    .data-label {
+      font-size: 0.9rem;
+      color: var(--muted-text);
+      margin-bottom: 5px;
+    }
+
+    .data-value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-shadow: 0 0 10px rgba(54, 209, 220, 0.3);
+    }
+
+    .bill-info {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .bill-info::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent);
+    }
+
+    .bill-info .data-label {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .bill-info .data-value {
+      color: white;
+      font-size: 1.8rem;
+      text-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .notif-btn, .chat-btn, .reset-btn {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .notif-btn {
+      background: linear-gradient(135deg, var(--warning), #f59e0b);
+      color: white;
+      box-shadow: 0 4px 10px rgba(251, 191, 36, 0.3);
+    }
+
+    .notif-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(251, 191, 36, 0.4);
+    }
+
+    .chat-btn {
+      background: linear-gradient(135deg, var(--accent), #3b82f6);
+      color: white;
+      box-shadow: 0 4px 10px rgba(54, 209, 220, 0.3);
+    }
+
+    .chat-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(54, 209, 220, 0.4);
+    }
+
+    .reset-btn {
+      background: linear-gradient(135deg, var(--danger), #ef4444);
+      color: white;
+      box-shadow: 0 4px 10px rgba(248, 113, 113, 0.3);
+    }
+
+    .reset-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(248, 113, 113, 0.4);
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(5px);
+    }
+
+    .modal-content {
+      background: var(--dark-card);
+      border-radius: 16px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+      border: 1px solid var(--dark-border);
+      animation: modalAppear 0.3s ease-out;
+    }
+
+    @keyframes modalAppear {
+      from { opacity: 0; transform: scale(0.9) translateY(-20px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-content h3 {
+      padding: 20px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .modal-content form {
+      padding: 25px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .modal-content input {
+      padding: 14px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: var(--transition);
+      color: var(--light-text);
+    }
+
+    .modal-content input::placeholder {
+      color: var(--muted-text);
+    }
+
+    .modal-content input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+    }
+
+    .modal-content button {
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .modal-content button[type="submit"] {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      box-shadow: 0 4px 10px rgba(108, 99, 255, 0.3);
+    }
+
+    .modal-content button[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(108, 99, 255, 0.4);
+    }
+
+    .close-btn {
+      background: var(--glass-bg);
+      color: var(--light-text);
+      border: 1px solid var(--glass-border);
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .navbar {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px;
+      }
+      
+      .navbar-left, .navbar-right {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+        padding: 0 15px;
+      }
+      
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      .card-actions {
+        flex-direction: column;
+      }
+    }
+
+    /* Animation for meter cards */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .meter-card {
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    /* Glossy effect for cards */
+    .glossy-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%, rgba(0, 0, 0, 0.1) 100%);
+      pointer-events: none;
+      border-radius: 16px;
+    }
+
+    /* Add Residence Button */
+    .add-residence-container {
+      display: flex;
+      justify-content: center;
+      padding: 0 30px 20px;
+    }
+
+    .add-residence-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 4px 15px rgba(108, 99, 255, 0.3);
+    }
+
+    .add-residence-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(108, 99, 255, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+  <div class="navbar-left">
+    <div class="logo">
+      <i class="fas fa-tint"></i>
+      <span>AquaTrack</span>
+    </div>
+    <a href="status2.html" class="status-btn">
+      <i class="fas fa-users"></i> Switches
+    </a>
+      
+       <a href="employee_dashboard.html" class="status-btn">
+      <i class="fas fa-users"></i> Home
+    </a>
+      
+      
+     
+  </div>
+  
+  <div class="navbar-right">
+    <button class="logout-btn" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i> Logout
+    </button>
+  </div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <h1>Employee Billing Dashboard</h1>
+  <p>Monitor water consumption and billing for all residences</p>
+</div>
+
+<!-- Dashboard Grid -->
+<div class="dashboard-grid" id="usersDiv"></div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+// Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyDXNrUVM1VBaXOg2ZmkIFE9BKxexxBmpIs",
+  authDomain: "waterbase-b1393.firebaseapp.com",
+  databaseURL: "https://waterbase-b1393-default-rtdb.asia-southeast1.firebasedatabase.app/"
+};
+
+// Initialize Firebase
+const app = firebase.initializeApp(firebaseConfig);
+const db = firebase.database(app);
+
+// Global variables
+const username = "Employee";
+
+// Logout function
+function logout() {
+  localStorage.clear();
+  sessionStorage.clear();
+  window.location.replace("index.html");
+}
+
+// Load all users and their data
+async function loadAllUserMeters() {
+  const container = document.getElementById("usersDiv");
+  container.innerHTML = "";
+  const snapshot = await db.ref("users").once("value");
+  const users = snapshot.val() || {};
+
+  for (const uid in users) {
+    const user = users[uid];
+    let sensorPath = null;
+
+    if (user.role === "residence" && user.sensorRoot) {
+      sensorPath = `${user.sensorRoot}/${uid}/water_timer_counter/value`;
+    } else if (user.sensorPath) {
+      sensorPath = user.sensorPath;
+    }
+
+    if (!sensorPath) continue;
+
+    const card = document.createElement("div");
+    card.className = "meter-card";
+    card.innerHTML = `
+      <div class="glossy-overlay"></div>
+      <div class="card-header">
+        <div class="username">${user.username}</div>
+        <div class="role">${user.role.charAt(0).toUpperCase() + user.role.slice(1)}</div>
+      </div>
+      
+      <div class="meter-data">
+        <div class="data-item">
+          <div class="data-label">Water Consumption</div>
+          <div class="data-value" id="consumption-${uid}">0</div>
+          <div class="data-label">cubic meters</div>
+        </div>
+        <div class="data-item">
+          <div class="data-label">Liters</div>
+          <div class="data-value" id="liters-${uid}">0.000</div>
+          <div class="data-label">liters</div>
+        </div>
+      </div>
+      
+      <div class="bill-info">
+        <div class="data-label">Billing Information</div>
+        <div class="data-value" id="billAmount-${uid}">₱0.00</div>
+        <div class="data-label">Current Bill</div>
+      </div>
+      
+      <div class="card-actions">
+        <button class="reset-btn" onclick="resetBilling('${uid}', '${user.username}')">
+          <i class="fas fa-redo"></i> Reset Bill
+        </button>
+      </div>
+    `;
+
+    container.appendChild(card);
+
+    const consumptionEl = document.getElementById(`consumption-${uid}`);
+    const litersEl = document.getElementById(`liters-${uid}`);
+    const billAmountEl = document.getElementById(`billAmount-${uid}`);
+    
+    // Water consumption listener
+    db.ref(sensorPath).on("value", (snap) => {
+      const val = snap.val();
+      const displayValue = val !== null ? val : "0";
+      consumptionEl.textContent = displayValue;
+      
+      // Calculate liters (1 cubic meter = 1000 liters)
+      const liters = (val || 0) * 1000;
+      litersEl.textContent = liters.toFixed(3);
+      
+      // Update bill calculation based on daily increase
+      updateBillFromDailyIncrease(uid, user.username);
+    }, (error) => {
+      consumptionEl.textContent = "N/A";
+      litersEl.textContent = "0.000";
+      billAmountEl.textContent = "₱0.00";
+    });
+    
+    // Liters path (if available)
+    const litersPath = sensorPath.replace("water_timer_counter/value", "water_timer_liters/value");
+    db.ref(litersPath).on("value", (snap) => {
+      const liters = Number(snap.val()) || 0;
+      litersEl.textContent = liters.toFixed(3);
+    });
+
+    // Initialize bill calculation
+    updateBillFromDailyIncrease(uid, user.username);
+  }
+
+  if (container.innerHTML === "") {
+    container.innerHTML = "<p style='grid-column: 1/-1; text-align: center; padding: 40px; color: var(--muted-text);'>No residence accounts found.</p>";
+  }
+}
+
+// Update bill calculation based on daily increase (matches residence dashboard)
+function updateBillFromDailyIncrease(uid, username) {
+  const billAmountEl = document.getElementById(`billAmount-${uid}`);
+  
+  // Get daily consumption data for this user
+  db.ref(`daily_consumption/${username}`).once("value").then((dailySnap) => {
+    const dailyData = dailySnap.val() || {};
+    const dailyConsumptionData = Object.entries(dailyData)
+      .map(([key, value]) => ({ id: key, ...value }))
+      .sort((a, b) => new Date(a.date) - new Date(b.date));
+    
+    // Calculate this month's gap from daily consumption data - SUM OF DAILY INCREASES
+    const monthStart = new Date();
+    monthStart.setDate(1);
+    monthStart.setHours(0, 0, 0, 0);
+    
+    let monthGap = 0;
+    
+    // Sort data by date to calculate daily increases
+    const sortedData = [...dailyConsumptionData].sort((a, b) => 
+      new Date(a.date) - new Date(b.date)
+    );
+    
+    // Calculate daily increases for each day in the current month
+    for (let i = 0; i < sortedData.length; i++) {
+      const entry = sortedData[i];
+      const entryDate = new Date(entry.date);
+      
+      // Only process entries from current month
+      if (entryDate >= monthStart) {
+        let dailyIncrease = entry.liters;
+        
+        // If there's a previous day, calculate the increase
+        if (i > 0) {
+          const previousEntry = sortedData[i - 1];
+          const previousDate = new Date(previousEntry.date);
+          
+          // Only subtract if previous day is actually the day before
+          if ((entryDate - previousDate) <= 86400000) { // 1 day in milliseconds
+            dailyIncrease = Math.max(0, entry.liters - previousEntry.liters);
+          }
+        }
+        
+        monthGap += dailyIncrease;
+      }
+    }
+    
+    // Calculate cost based on daily increase (1 liter = 0.194 pesos)
+    const monthCost = monthGap * 0.194;
+    
+    // Update display
+    billAmountEl.textContent = `₱${monthCost.toFixed(2)}`;
+    
+    // Save current billing state
+    db.ref(`billing/${uid}`).set({
+      currentBill: monthCost,
+      billingConsumption: monthGap,
+      username: username,
+      lastUpdated: Date.now(),
+      calculationMethod: "daily_increase"
+    });
+  });
+}
+
+// Reset billing for a residence - UPDATED FOR DAILY INCREASE METHOD
+function resetBilling(uid, username) {
+  if (!confirm(`Are you sure you want to reset the billing for ${username}? This will set the current bill to zero and save billing history.`)) {
+    return;
+  }
+  
+  // Get current billing data
+  db.ref(`billing/${uid}`).once("value").then((snapshot) => {
+    const billingData = snapshot.val() || {};
+    
+    // Get the current bill amount before reset
+    const currentBill = billingData.currentBill || 0;
+    const currentConsumption = billingData.billingConsumption || 0;
+    
+    if (currentBill > 0) {
+      // Save to billing history before resetting
+      db.ref(`billing_history/${username}`).push({
+        consumption: currentConsumption,
+        amount: currentBill,
+        timestamp: Date.now(),
+        period: "Previous Billing Period"
+      });
+    }
+    
+    // Reset the billing data
+    db.ref(`billing/${uid}`).set({
+      currentBill: 0,
+      billingConsumption: 0,
+      username: username,
+      lastResetConsumption: currentConsumption,
+      lastResetTimestamp: Date.now(),
+      resetBy: "Employee",
+      calculationMethod: "daily_increase"
+    });
+    
+    // Update the UI
+    const billAmountEl = document.getElementById(`billAmount-${uid}`);
+    billAmountEl.textContent = "₱0.00";
+    
+    alert("Billing has been reset successfully! Previous bill has been saved to history.");
+    
+    // Send notification to residence
+    const userSnap = db.ref(`users/${uid}`).once("value").then((userSnap) => {
+      const user = userSnap.val();
+      if (user && user.sensorRoot) {
+        const alertsRef = db.ref(`${user.sensorRoot}/water_alerts`);
+        alertsRef.push({
+          message: "Your billing has been reset by the employee. Previous bill saved to history.",
+          timestamp: Date.now(),
+        });
+      }
+    });
+  });
+}
+
+// Initialize the dashboard
+loadAllUserMeters();
+
+// Auto-refresh dashboard every 30 seconds
+setInterval(loadAllUserMeters, 30000);
+</script>
+</body>
+</html>

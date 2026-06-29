@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>How to Use Forgot Password | AquaTrack</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * { 
+      box-sizing: border-box; 
+      margin: 0;
+      padding: 0;
+    }
+    
+    :root {
+      --primary: #00c3ff;
+      --primary-dark: #009ed1;
+      --secondary: #ff5c8d;
+      --dark: #121212;
+      --light: #f5f5f5;
+      --card-bg: rgba(30, 30, 30, 0.8);
+      --success: #4cc9f0;
+      --warning: #f8961e;
+      --danger: #e63946;
+    }
+    
+    body, html {
+      height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+      background-size: 400% 400%;
+      animation: gradientBG 15s ease infinite;
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Floating Elements */
+    .floating-elements {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    
+    .floating-element {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      animation: float 15s infinite linear;
+    }
+    
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(180deg); }
+      100% { transform: translateY(0) rotate(360deg); }
+    }
+
+    /* Navbar */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 40px;
+      background: rgba(20, 20, 20, 0.6);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      z-index: 10;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
+    
+    .navbar.scrolled {
+      padding: 10px 40px;
+      background: rgba(20, 20, 20, 0.8);
+    }
+    
+    .navbar .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .navbar .logo i {
+      color: var(--primary);
+    }
+    
+    .navbar ul {
+      list-style: none;
+      display: flex;
+      gap: 25px;
+      margin: 0;
+      padding: 0;
+    }
+    
+    .navbar ul li {
+      display: inline;
+      position: relative;
+    }
+    
+    .navbar ul li a {
+      text-decoration: none;
+      color: #fff;
+      font-size: 0.95rem;
+      transition: 0.3s;
+      padding: 5px 0;
+    }
+    
+    .navbar ul li a:hover {
+      color: var(--primary);
+    }
+    
+    .navbar ul li a::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+    
+    .navbar ul li a:hover::after {
+      width: 100%;
+    }
+    
+    .navbar .login-btn {
+      padding: 8px 20px;
+      border: 1px solid var(--primary);
+      border-radius: 8px;
+      text-decoration: none;
+      color: #fff;
+      transition: 0.3s;
+      background: transparent;
+    }
+    
+    .navbar .login-btn:hover {
+      background: var(--primary);
+      box-shadow: 0 0 15px rgba(0, 195, 255, 0.5);
+      transform: translateY(-2px);
+    }
+    
+    .hamburger {
+      display: none;
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: var(--primary);
+    }
+
+    /* Guide Container */
+    .guide-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 100px 20px 50px;
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .guide-header {
+      text-align: center;
+      margin-bottom: 3rem;
+      width: 100%;
+    }
+
+    .guide-header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      position: relative;
+      display: inline-block;
+    }
+
+    .guide-header h1::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 4px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .guide-header p {
+      font-size: 1.2rem;
+      color: #ddd;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    /* Steps */
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .step-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(15px);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .step-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .step-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .step-number {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin-right: 1rem;
+      box-shadow: 0 0 15px rgba(0, 195, 255, 0.5);
+    }
+
+    .step-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .step-content {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .step-image {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .step-image img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .step-description {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      color: #ddd;
+    }
+
+    .step-features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    .feature {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.8rem 1.2rem;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .feature i {
+      color: var(--success);
+    }
+
+    /* CTA Section */
+    .cta-section {
+      text-align: center;
+      margin-top: 3rem;
+      width: 100%;
+    }
+
+    .cta-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(to right, var(--primary), var(--secondary));
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(0, 195, 255, 0.3);
+    }
+
+    .cta-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0, 195, 255, 0.5);
+    }
+
+    /* FAQ Section */
+    .faq-section {
+      margin-top: 4rem;
+      width: 100%;
+      max-width: 900px;
+    }
+
+    .faq-title {
+      text-align: center;
+      font-size: 2rem;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .faq-title::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 60px;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .faq-item {
+      background: var(--card-bg);
+      backdrop-filter: blur(15px);
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .faq-question {
+      padding: 1.5rem;
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+
+    .faq-question:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .faq-question i {
+      transition: transform 0.3s ease;
+    }
+
+    .faq-answer {
+      padding: 0 1.5rem;
+      max-height: 0;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      color: #ddd;
+    }
+
+    .faq-item.active .faq-question i {
+      transform: rotate(180deg);
+    }
+
+    .faq-item.active .faq-answer {
+      padding: 0 1.5rem 1.5rem;
+      max-height: 500px;
+    }
+
+    /* 📱 Responsive Phone Mode */
+    @media (max-width: 768px) {
+      .navbar {
+        flex-direction: row;
+        align-items: center;
+        padding: 12px 20px;
+      }
+      
+      .navbar .hamburger { 
+        display: block; 
+      }
+      
+      .navbar ul {
+        flex-direction: column;
+        gap: 0;
+        width: 100%;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        background: rgba(20, 20, 20, 0.95);
+        backdrop-filter: blur(10px);
+        display: none;
+        padding: 15px 0;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+      }
+      
+      .navbar ul.show { 
+        display: flex; 
+      }
+      
+      .navbar ul li { 
+        width: 100%; 
+        text-align: center;
+      }
+      
+      .navbar ul li a { 
+        display: block; 
+        padding: 12px; 
+        width: 100%; 
+      }
+      
+      .navbar .login-btn {
+        display: none;
+      }
+
+      .guide-container {
+        padding: 80px 15px 30px;
+      }
+
+      .guide-header h1 {
+        font-size: 2rem;
+      }
+
+      .step-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+
+      .step-number {
+        margin-right: 0;
+      }
+
+      .step-features {
+        flex-direction: column;
+      }
+
+      .feature {
+        width: 100%;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .step-card {
+        padding: 1.5rem;
+      }
+
+      .step-title {
+        font-size: 1.3rem;
+      }
+
+      .step-description {
+        font-size: 1rem;
+      }
+
+      .faq-question {
+        font-size: 1.1rem;
+        padding: 1.2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Background Elements -->
+  <div class="floating-elements" id="floatingElements"></div>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="logo">
+      <i class="fas fa-water"></i>
+      <span>AquaTrack</span>
+    </div>
+    <div class="hamburger" onclick="toggleMenu()">☰</div>
+    <ul>
+      <li><a href="index.html">Home</a></li>
+      <li><a href="aboutus.html">About</a></li>
+      <li><a href="services.html">Services</a></li>
+      <li><a href="contact.html">Contact</a></li>
+    </ul>
+    <a href="index.html" class="login-btn">Login</a>
+  </nav>
+
+  <!-- Guide Container -->
+  <div class="guide-container">
+    <div class="guide-header">
+      <h1>How to Reset Your Password</h1>
+      <p>Follow these simple steps to regain access to your AquaTrack account if you've forgotten your password</p>
+    </div>
+
+    <div class="steps-container">
+      <!-- Step 1 -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">1</div>
+          <div class="step-title">Access the Forgot Password Page</div>
+        </div>
+        <div class="step-content">
+          <div class="step-description">
+            <p>From the login page, click on the "Forgot Password?" link located below the login form. This will redirect you to the password reset page.</p>
+          </div>
+          <div class="step-features">
+            <div class="feature">
+              <i class="fas fa-check-circle"></i>
+              <span>No login required</span>
+            </div>
+            <div class="feature">
+              <i class="fas fa-check-circle"></i>
+              <span>Available 24/7</span>
+            </div>
+            <div class="feature">
+              <i class="fas fa-check-circle"></i>
+              <span>Works for all user types</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">2</div>
+          <div class="step-title">Verify Your Identity</div>
+        </div>
+        <div class="step-content">
+          <div class="step-description">
+            <p>Enter your registered email address and username in the verification form. This ensures that only authorized users can reset passwords.</p>
+            <p><strong>Note:</strong> You must enter the exact email and username associated with your account.</p>
+          </div>
+          <div class="step-features">
+            <div class="feature">
+              <i class="fas fa-shield-alt"></i>
+              <span>Secure verification</span>
+            </div>
+            <div class="feature">
+              <i class="fas fa-user-check"></i>
+              <span>Identity confirmation</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">3</div>
+          <div class="step-title">Create a New Password</div>
+        </div>
+        <div class="step-content">
+          <div class="step-description">
+            <p>Once your identity is verified, you'll be prompted to create a new password. Make sure to:</p>
+            <ul style="margin-left: 20px; margin-top: 10px;">
+              <li>Use at least 8 characters</li>
+              <li>Include uppercase and lowercase letters</li>
+              <li>Add numbers and special characters</li>
+              <li>Avoid common passwords</li>
+            </ul>
+            <p>The password strength indicator will help you create a secure password.</p>
+          </div>
+          <div class="step-features">
+            <div class="feature">
+              <i class="fas fa-lock"></i>
+              <span>Strong password requirements</span>
+            </div>
+            <div class="feature">
+              <i class="fas fa-chart-line"></i>
+              <span>Strength indicator</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-card">
+        <div class="step-header">
+          <div class="step-number">4</div>
+          <div class="step-title">Confirm and Complete</div>
+        </div>
+        <div class="step-content">
+          <div class="step-description">
+            <p>After setting your new password, you'll see a confirmation message. Your password has now been successfully reset!</p>
+            <p>You can now return to the login page and access your account with your new password.</p>
+          </div>
+          <div class="step-features">
+            <div class="feature">
+              <i class="fas fa-check-double"></i>
+              <span>Instant update</span>
+            </div>
+            <div class="feature">
+              <i class="fas fa-sign-in-alt"></i>
+              <span>Immediate access</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="cta-section">
+      <a href="forgot.html" class="cta-button">
+        <i class="fas fa-key"></i>
+        Reset Your Password Now
+      </a>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="faq-section">
+      <h2 class="faq-title">Frequently Asked Questions</h2>
+      
+      <div class="faq-item">
+        <div class="faq-question">
+          What if I don't remember my email or username?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          <p>If you can't remember both your email and username, please contact our support team at support@aquatrack.com with any account details you can remember. We'll help you recover your account manually.</p>
+        </div>
+      </div>
+      
+      <div class="faq-item">
+        <div class="faq-question">
+          How long does the password reset process take?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          <p>The entire process typically takes less than 2 minutes. Once you complete the steps, your password is updated immediately, and you can log in right away.</p>
+        </div>
+      </div>
+      
+      <div class="faq-item">
+        <div class="faq-question">
+          Can I use the same password I had before?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          <p>For security reasons, we recommend using a completely new password. However, our system doesn't prevent you from reusing an old password if you choose to do so.</p>
+        </div>
+      </div>
+      
+      <div class="faq-item">
+        <div class="faq-question">
+          What user types can use the password reset?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          <p>The password reset system works for all AquaTrack user types: Administrators, Employees, Residents, and Outsiders. The process is the same for everyone.</p>
+        </div>
+      </div>
+      
+      <div class="faq-item">
+        <div class="faq-question">
+          Is my data secure during the reset process?
+          <i class="fas fa-chevron-down"></i>
+        </div>
+        <div class="faq-answer">
+          <p>Yes, absolutely. We use industry-standard encryption and security measures. Your password is never sent via email, and all verification happens securely through our system.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Create floating background elements
+    const floatingElements = document.getElementById('floatingElements');
+    for (let i = 0; i < 15; i++) {
+      const element = document.createElement('div');
+      element.classList.add('floating-element');
+      const size = Math.random() * 60 + 20;
+      element.style.width = `${size}px`;
+      element.style.height = `${size}px`;
+      element.style.top = `${Math.random() * 100}%`;
+      element.style.left = `${Math.random() * 100}%`;
+      element.style.animationDelay = `${Math.random() * 15}s`;
+      element.style.animationDuration = `${Math.random() * 10 + 10}s`;
+      floatingElements.appendChild(element);
+    }
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+      const navbar = document.getElementById('navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // Toggle mobile navbar
+    function toggleMenu() {
+      document.querySelector('.navbar ul').classList.toggle('show');
+    }
+
+    // FAQ functionality
+    document.querySelectorAll('.faq-question').forEach(question => {
+      question.addEventListener('click', () => {
+        const item = question.parentElement;
+        item.classList.toggle('active');
+      });
+    });
+  </script>
+</body>
+</html>

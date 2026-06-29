@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Water Consumption Editor</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root {
+  --primary: #6c63ff;
+  --primary-dark: #5a52d5;
+  --secondary: #ff6584;
+  --accent: #36d1dc;
+  --dark-bg: #121212;
+  --dark-surface: #1e1e1e;
+  --dark-card: #252525;
+  --dark-border: #333333;
+  --light-text: #e0e0e0;
+  --lighter-text: #ffffff;
+  --muted-text: #a0a0a0;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --hover-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+  --transition: all 0.3s ease;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, var(--dark-bg) 0%, #1a1a2e 100%);
+  color: var(--light-text);
+  min-height: 100vh;
+  padding-bottom: 20px;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
+  background: var(--dark-surface);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid var(--dark-border);
+}
+
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--lighter-text);
+}
+
+.logo i {
+  font-size: 1.8rem;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.back-btn, .logout-btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.back-btn {
+  background: var(--glass-bg);
+  color: var(--light-text);
+  text-decoration: none;
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(5px);
+}
+
+.back-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.logout-btn {
+  background: linear-gradient(135deg, var(--danger), #ef4444);
+  color: white;
+  box-shadow: 0 4px 15px rgba(248, 113, 113, 0.3);
+}
+
+.logout-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(248, 113, 113, 0.4);
+}
+
+/* Header */
+.header {
+  padding: 40px 30px;
+  text-align: center;
+}
+
+.header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  color: var(--lighter-text);
+  background: linear-gradient(to right, var(--primary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: 0 0 20px rgba(108, 99, 255, 0.3);
+}
+
+.header p {
+  color: var(--muted-text);
+  font-size: 1.1rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Dashboard Grid */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 25px;
+  padding: 0 30px;
+  margin-top: 20px;
+}
+
+/* Meter Card */
+.meter-card {
+  background: var(--dark-card);
+  border-radius: 16px;
+  padding: 25px;
+  box-shadow: var(--card-shadow);
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--dark-border);
+}
+
+.meter-card:hover {
+  transform: translateY(-5px);
+  box-shadow: var(--hover-shadow);
+  border-color: rgba(108, 99, 255, 0.3);
+}
+
+.meter-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(to right, var(--primary), var(--secondary));
+}
+
+.glossy-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%, rgba(0, 0, 0, 0.1) 100%);
+  pointer-events: none;
+  border-radius: 16px;
+}
+
+.username {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: var(--lighter-text);
+}
+
+.role {
+  color: var(--muted-text);
+  margin-bottom: 20px;
+  padding: 4px 12px;
+  background: var(--glass-bg);
+  border-radius: 20px;
+  font-size: 0.9rem;
+  border: 1px solid var(--glass-border);
+  display: inline-block;
+}
+
+/* Water Readings Display */
+.water-readings {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 20px;
+  gap: 15px;
+}
+
+.reading {
+  flex: 1;
+  padding: 15px;
+  background: var(--glass-bg);
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+  text-align: center;
+}
+
+.reading-label {
+  font-size: 0.9rem;
+  color: var(--muted-text);
+  margin-bottom: 8px;
+}
+
+.reading-value {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(54, 209, 220, 0.3);
+  margin-bottom: 5px;
+}
+
+.reading-unit {
+  font-size: 0.8rem;
+  color: var(--muted-text);
+}
+
+/* Water Speed Section */
+.water-speed-section {
+  margin-top: 15px;
+  padding: 15px;
+  background: var(--glass-bg);
+  border-radius: 12px;
+  border: 1px solid var(--glass-border);
+}
+
+.water-speed-label {
+  font-size: 0.9rem;
+  color: var(--muted-text);
+  margin-bottom: 10px;
+  text-align: center;
+}
+
+.current-water-speed {
+  text-align: center;
+  margin-bottom: 15px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--lighter-text);
+}
+
+.water-speed-buttons {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 15px;
+}
+
+.water-speed-btn {
+  padding: 8px 5px;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  background: var(--dark-surface);
+  color: var(--light-text);
+  border: 1px solid var(--dark-border);
+}
+
+.water-speed-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.water-speed-btn.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  box-shadow: 0 0 10px rgba(108, 99, 255, 0.5);
+}
+
+/* Edit Form */
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 10px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group label {
+  font-size: 0.9rem;
+  color: var(--muted-text);
+  font-weight: 500;
+}
+
+.form-group input {
+  padding: 12px 15px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: var(--transition);
+  color: var(--light-text);
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+}
+
+.card-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.save-btn, .cancel-btn {
+  flex: 1;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.save-btn {
+  background: linear-gradient(135deg, var(--success), #16a34a);
+  color: white;
+  box-shadow: 0 4px 10px rgba(74, 222, 128, 0.3);
+}
+
+.save-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(74, 222, 128, 0.4);
+}
+
+.cancel-btn {
+  background: var(--glass-bg);
+  color: var(--light-text);
+  border: 1px solid var(--glass-border);
+}
+
+.cancel-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.edit-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  box-shadow: 0 4px 10px rgba(108, 99, 255, 0.3);
+}
+
+.edit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(108, 99, 255, 0.4);
+}
+
+/* Status Messages */
+.status-message {
+  padding: 10px 15px;
+  border-radius: 8px;
+  margin-top: 10px;
+  font-size: 0.9rem;
+  text-align: center;
+  display: none;
+}
+
+.success-message {
+  background: rgba(74, 222, 128, 0.2);
+  color: var(--success);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+}
+
+.error-message {
+  background: rgba(248, 113, 113, 0.2);
+  color: var(--danger);
+  border: 1px solid rgba(248, 113, 113, 0.3);
+}
+
+/* Search Container */
+.search-container {
+  padding: 0 30px;
+  margin: 20px auto 30px;
+  max-width: 600px;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-box i {
+  position: absolute;
+  left: 15px;
+  color: var(--muted-text);
+  font-size: 1.1rem;
+  z-index: 1;
+}
+
+#searchInput {
+  width: 100%;
+  padding: 14px 15px 14px 45px;
+  background: var(--dark-card);
+  border: 1px solid var(--dark-border);
+  border-radius: 12px;
+  font-size: 1rem;
+  color: var(--light-text);
+  transition: var(--transition);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+#searchInput::placeholder {
+  color: var(--muted-text);
+}
+
+#searchInput:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+}
+
+/* No Results Message */
+.no-results {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 40px;
+  color: var(--muted-text);
+  font-size: 1.1rem;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .navbar {
+    flex-direction: column;
+    gap: 15px;
+    padding: 15px;
+  }
+ 
+  .navbar-left, .navbar-right {
+    width: 100%;
+    justify-content: center;
+  }
+ 
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    padding: 0 15px;
+  }
+ 
+  .header h1 {
+    font-size: 2rem;
+  }
+ 
+  .search-container {
+    padding: 0 15px;
+  }
+ 
+  .water-readings {
+    flex-direction: column;
+  }
+  
+  .water-speed-buttons {
+    grid-template-columns: repeat(5, 1fr);
+  }
+}
+
+/* Animation for meter cards */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.meter-card {
+  animation: fadeIn 0.5s ease-out;
+}
+
+/* Independent Edit Buttons */
+.independent-edit {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.edit-cubic-btn, .edit-liters-btn, .edit-speed-btn {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.edit-cubic-btn {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  box-shadow: 0 4px 10px rgba(108, 99, 255, 0.3);
+}
+
+.edit-cubic-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(108, 99, 255, 0.4);
+}
+
+.edit-liters-btn {
+  background: linear-gradient(135deg, var(--accent), #3b82f6);
+  color: white;
+  box-shadow: 0 4px 10px rgba(54, 209, 220, 0.3);
+}
+
+.edit-liters-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(54, 209, 220, 0.4);
+}
+
+.edit-speed-btn {
+  background: linear-gradient(135deg, var(--warning), #f59e0b);
+  color: white;
+  box-shadow: 0 4px 10px rgba(251, 191, 36, 0.3);
+}
+
+.edit-speed-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(251, 191, 36, 0.4);
+}
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<div class="navbar">
+  <div class="navbar-left">
+    <div class="logo">
+      <i class="fas fa-tint"></i>
+      <span>AquaTrack</span>
+    </div>
+   
+    <a href="employee_dashboard.html" class="back-btn">
+      <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+  </div>
+ 
+  <div class="navbar-right">
+    <button class="logout-btn" onclick="logout()">
+      <i class="fas fa-sign-out-alt"></i> Logout
+    </button>
+  </div>
+</div>
+
+<!-- Header -->
+<div class="header">
+  <h1>Water Consumption Editor</h1>
+  <p>Edit water consumption readings for each residence - Independent editing</p>
+</div>
+
+<!-- Search Container -->
+<div class="search-container">
+  <div class="search-box">
+    <i class="fas fa-search"></i>
+    <input type="text" id="searchInput" placeholder="Search users by name..." />
+  </div>
+</div>
+
+<!-- Dashboard Grid -->
+<div class="dashboard-grid" id="usersDiv"></div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+// Firebase configuration
+const app = firebase.initializeApp({
+  databaseURL: "https://waterbase-b1393-default-rtdb.asia-southeast1.firebasedatabase.app/"
+});
+const db = firebase.database(app);
+
+// Search functionality
+const searchInput = document.getElementById('searchInput');
+searchInput.addEventListener('input', filterUsers);
+
+function filterUsers() {
+  const searchTerm = searchInput.value.toLowerCase();
+  const meterCards = document.querySelectorAll('.meter-card');
+  let hasVisibleCards = false;
+ 
+  meterCards.forEach(card => {
+    const username = card.querySelector('.username').textContent.toLowerCase();
+   
+    if (username.includes(searchTerm)) {
+      card.style.display = 'flex';
+      hasVisibleCards = true;
+    } else {
+      card.style.display = 'none';
+    }
+  });
+ 
+  // Show "no results" message if needed
+  const noResultsEl = document.getElementById('noResults');
+  if (!hasVisibleCards && meterCards.length > 0) {
+    if (!noResultsEl) {
+      const noResults = document.createElement('div');
+      noResults.id = 'noResults';
+      noResults.className = 'no-results';
+      noResults.textContent = 'No users found matching your search';
+      document.getElementById('usersDiv').appendChild(noResults);
+    }
+  } else if (noResultsEl) {
+    noResultsEl.remove();
+  }
+}
+
+// Load all users with water consumption data
+async function loadAllUserMeters() {
+  const container = document.getElementById("usersDiv");
+  container.innerHTML = "";
+  const snapshot = await db.ref("users").once("value");
+  const users = snapshot.val() || {};
+
+  for (const uid in users) {
+    const user = users[uid];
+    let sensorPath = null;
+
+    if (user.role === "residence" && user.sensorRoot) {
+      sensorPath = `${user.sensorRoot}/${uid}/water_timer_counter/value`;
+    } else if (user.sensorPath) {
+      sensorPath = user.sensorPath;
+    }
+
+    if (!sensorPath) continue;
+
+    // Create card element
+    const card = document.createElement("div");
+    card.className = "meter-card";
+    card.innerHTML = `
+      <div class="glossy-overlay"></div>
+      <div class="username">${user.username}</div>
+      <div class="role">${user.role.charAt(0).toUpperCase() + user.role.slice(1)}</div>
+     
+      <div class="water-readings">
+        <div class="reading">
+          <div class="reading-label">Cubic Meters</div>
+          <div class="reading-value" id="cubic-${uid}">0</div>
+          <div class="reading-unit">m³</div>
+        </div>
+        <div class="reading">
+          <div class="reading-label">Liters</div>
+          <div class="reading-value" id="liters-${uid}">0.000</div>
+          <div class="reading-unit">L</div>
+        </div>
+      </div>
+      
+      <!-- Water Speed Section -->
+      <div class="water-speed-section" id="water-speed-${uid}" style="display: none;">
+        <div class="water-speed-label">Adjust Water Speed (1-10)</div>
+        <div class="current-water-speed">
+          Current: <span id="current-water-speed-${uid}">5</span> pulses/sec
+        </div>
+        <div class="water-speed-buttons" id="water-speed-buttons-${uid}">
+          ${Array.from({length: 10}, (_, i) => 
+            `<button class="water-speed-btn ${i+1 === 5 ? 'active' : ''}" 
+                     data-rate="${i+1}" 
+                     onclick="setWaterSpeed('${uid}', ${i+1})">${i+1}</button>`
+          ).join('')}
+        </div>
+        <div class="card-actions">
+          <button class="save-btn" onclick="saveWaterSpeed('${uid}')">
+            <i class="fas fa-save"></i> Save Water Speed
+          </button>
+          <button class="cancel-btn" onclick="cancelWaterSpeedEdit('${uid}')">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+        </div>
+      </div>
+     
+      <!-- Cubic Meters Edit Form -->
+      <div class="edit-form" id="edit-cubic-form-${uid}" style="display: none;">
+        <div class="form-group">
+          <label for="edit-cubic-${uid}">Cubic Meters (m³)</label>
+          <input type="number" step="0.001" min="0" id="edit-cubic-${uid}" placeholder="Enter cubic meters">
+        </div>
+        <div class="status-message" id="cubic-status-${uid}"></div>
+        <div class="card-actions">
+          <button class="save-btn" onclick="saveCubicReading('${uid}', '${sensorPath}')">
+            <i class="fas fa-save"></i> Save Cubic Meters
+          </button>
+          <button class="cancel-btn" onclick="cancelCubicEdit('${uid}')">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+        </div>
+      </div>
+     
+      <!-- Liters Edit Form -->
+      <div class="edit-form" id="edit-liters-form-${uid}" style="display: none;">
+        <div class="form-group">
+          <label for="edit-liters-${uid}">Liters (L)</label>
+          <input type="number" step="0.001" min="0" id="edit-liters-${uid}" placeholder="Enter liters">
+        </div>
+        <div class="status-message" id="liters-status-${uid}"></div>
+        <div class="card-actions">
+          <button class="save-btn" onclick="saveLitersReading('${uid}', '${sensorPath}')">
+            <i class="fas fa-save"></i> Save Liters
+          </button>
+          <button class="cancel-btn" onclick="cancelLitersEdit('${uid}')">
+            <i class="fas fa-times"></i> Cancel
+          </button>
+        </div>
+      </div>
+     
+      <div class="independent-edit">
+        <button class="edit-cubic-btn" onclick="toggleCubicEditForm('${uid}')">
+          <i class="fas fa-edit"></i> Edit Cubic Meters
+        </button>
+        <button class="edit-liters-btn" onclick="toggleLitersEditForm('${uid}')">
+          <i class="fas fa-edit"></i> Edit Liters
+        </button>
+        <button class="edit-speed-btn" onclick="toggleWaterSpeedEdit('${uid}')">
+          <i class="fas fa-tachometer-alt"></i> Edit Water Speed
+        </button>
+      </div>
+    `;
+
+    container.appendChild(card);
+
+    const cubicEl = document.getElementById(`cubic-${uid}`);
+    const litersEl = document.getElementById(`liters-${uid}`);
+   
+    // Water consumption listener for cubic meters
+    db.ref(sensorPath).on("value", (snap) => {
+      const val = snap.val();
+      const displayValue = val !== null ? val : "0";
+      cubicEl.textContent = displayValue;
+    }, () => {
+      cubicEl.textContent = "N/A";
+    });
+   
+    // Liters path - fixed construction
+    const litersPath = getLitersPath(sensorPath);
+    db.ref(litersPath).on("value", (snap) => {
+      const liters = Number(snap.val()) || 0;
+      litersEl.textContent = liters.toFixed(3);
+    }, () => {
+      litersEl.textContent = "N/A";
+    });
+    
+    // Initialize water speed simulation
+    initializeWaterSpeedSimulation(uid, sensorPath);
+  }
+
+  if (container.innerHTML === "") {
+    container.innerHTML = "<p style='grid-column: 1/-1; text-align: center; padding: 40px; color: var(--muted-text);'>No users with meters found.</p>";
+  }
+}
+
+// Helper function to get liters path from cubic path
+function getLitersPath(cubicPath) {
+  // Replace the path to get liters instead of cubic meters
+  if (cubicPath.includes('water_timer_counter/value')) {
+    return cubicPath.replace('water_timer_counter/value', 'water_timer_liters/value');
+  }
+  // If the path doesn't follow the expected pattern, try alternative construction
+  const parts = cubicPath.split('/');
+  if (parts.length > 2) {
+    parts[parts.length - 2] = 'water_timer_liters';
+    return parts.join('/');
+  }
+  return cubicPath.replace('/value', '/water_timer_liters/value');
+}
+
+// Water speed simulation
+const waterSpeedSimulations = {};
+
+function initializeWaterSpeedSimulation(uid, sensorPath) {
+  // Default water speed is 5 pulses/sec
+  waterSpeedSimulations[uid] = {
+    waterSpeed: 5,
+    intervalId: null,
+    litersPath: getLitersPath(sensorPath),
+    cubicPath: sensorPath,
+    isActive: false
+  };
+}
+
+function toggleWaterSpeedEdit(uid) {
+  const waterSpeedSection = document.getElementById(`water-speed-${uid}`);
+  const cubicForm = document.getElementById(`edit-cubic-form-${uid}`);
+  const litersForm = document.getElementById(`edit-liters-form-${uid}`);
+ 
+  // Hide other forms if open
+  if (cubicForm.style.display === "flex") {
+    cubicForm.style.display = "none";
+  }
+  if (litersForm.style.display === "flex") {
+    litersForm.style.display = "none";
+  }
+ 
+  if (waterSpeedSection.style.display === "none" || !waterSpeedSection.style.display) {
+    waterSpeedSection.style.display = "block";
+    
+    // Start the simulation when editing
+    startWaterSpeedSimulation(uid);
+  } else {
+    waterSpeedSection.style.display = "none";
+    
+    // Stop the simulation when closing
+    stopWaterSpeedSimulation(uid);
+  }
+}
+
+function cancelWaterSpeedEdit(uid) {
+  const waterSpeedSection = document.getElementById(`water-speed-${uid}`);
+  waterSpeedSection.style.display = "none";
+  
+  // Stop the simulation when canceling
+  stopWaterSpeedSimulation(uid);
+}
+
+function setWaterSpeed(uid, rate) {
+  // Update UI
+  document.getElementById(`current-water-speed-${uid}`).textContent = rate;
+  
+  // Update all buttons
+  const buttons = document.querySelectorAll(`#water-speed-buttons-${uid} .water-speed-btn`);
+  buttons.forEach(btn => {
+    if (parseInt(btn.dataset.rate) === rate) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+  
+  // Update simulation
+  waterSpeedSimulations[uid].waterSpeed = rate;
+  
+  // Restart simulation with new rate
+  if (waterSpeedSimulations[uid].isActive) {
+    stopWaterSpeedSimulation(uid);
+    startWaterSpeedSimulation(uid);
+  }
+}
+
+function startWaterSpeedSimulation(uid) {
+  const simulation = waterSpeedSimulations[uid];
+  if (!simulation) return;
+  
+  // Mark simulation as active
+  simulation.isActive = true;
+  
+  // Calculate interval based on water speed (pulses per second)
+  const intervalMs = 1000 / simulation.waterSpeed;
+  
+  simulation.intervalId = setInterval(() => {
+    // Get current values
+    const cubicEl = document.getElementById(`cubic-${uid}`);
+    const litersEl = document.getElementById(`liters-${uid}`);
+    
+    if (cubicEl && cubicEl.textContent !== "N/A") {
+      // Increment cubic meters by a small amount
+      const currentCubic = parseFloat(cubicEl.textContent) || 0;
+      const increment = 0.001; // 1 liter per pulse
+      const newCubic = currentCubic + increment;
+      
+      // Update Firebase
+      db.ref(simulation.cubicPath).set(newCubic);
+      
+      // Update liters too
+      const currentLiters = parseFloat(litersEl.textContent) || 0;
+      const newLiters = currentLiters + 1; // 1 liter per pulse
+      
+      db.ref(simulation.litersPath).set(newLiters);
+    }
+  }, intervalMs);
+}
+
+function stopWaterSpeedSimulation(uid) {
+  const simulation = waterSpeedSimulations[uid];
+  if (!simulation) return;
+  
+  // Mark simulation as inactive
+  simulation.isActive = false;
+  
+  // Clear the interval
+  if (simulation.intervalId) {
+    clearInterval(simulation.intervalId);
+    simulation.intervalId = null;
+  }
+}
+
+function saveWaterSpeed(uid) {
+  // Stop the simulation when saving
+  stopWaterSpeedSimulation(uid);
+  
+  // Hide the water speed section
+  const waterSpeedSection = document.getElementById(`water-speed-${uid}`);
+  waterSpeedSection.style.display = "none";
+  
+  // Show success message (optional)
+  // You could add a status message here if needed
+}
+
+// Toggle cubic meters edit form
+function toggleCubicEditForm(uid) {
+  const form = document.getElementById(`edit-cubic-form-${uid}`);
+  const litersForm = document.getElementById(`edit-liters-form-${uid}`);
+  const waterSpeedSection = document.getElementById(`water-speed-${uid}`);
+ 
+  // Hide other forms if open
+  if (litersForm.style.display === "flex") {
+    litersForm.style.display = "none";
+  }
+  if (waterSpeedSection.style.display === "block") {
+    waterSpeedSection.style.display = "none";
+    stopWaterSpeedSimulation(uid);
+  }
+ 
+  if (form.style.display === "none" || !form.style.display) {
+    form.style.display = "flex";
+   
+    // Pre-populate form with current value
+    const cubicValue = document.getElementById(`cubic-${uid}`).textContent;
+    document.getElementById(`edit-cubic-${uid}`).value = cubicValue === "N/A" ? "0" : cubicValue;
+   
+    // Clear status message
+    document.getElementById(`cubic-status-${uid}`).style.display = "none";
+  } else {
+    form.style.display = "none";
+  }
+}
+
+// Toggle liters edit form
+function toggleLitersEditForm(uid) {
+  const form = document.getElementById(`edit-liters-form-${uid}`);
+  const cubicForm = document.getElementById(`edit-cubic-form-${uid}`);
+  const waterSpeedSection = document.getElementById(`water-speed-${uid}`);
+ 
+  // Hide other forms if open
+  if (cubicForm.style.display === "flex") {
+    cubicForm.style.display = "none";
+  }
+  if (waterSpeedSection.style.display === "block") {
+    waterSpeedSection.style.display = "none";
+    stopWaterSpeedSimulation(uid);
+  }
+ 
+  if (form.style.display === "none" || !form.style.display) {
+    form.style.display = "flex";
+   
+    // Pre-populate form with current value
+    const litersValue = document.getElementById(`liters-${uid}`).textContent;
+    document.getElementById(`edit-liters-${uid}`).value = litersValue === "N/A" ? "0" : litersValue;
+   
+    // Clear status message
+    document.getElementById(`liters-status-${uid}`).style.display = "none";
+  } else {
+    form.style.display = "none";
+  }
+}
+
+// Cancel cubic editing
+function cancelCubicEdit(uid) {
+  const form = document.getElementById(`edit-cubic-form-${uid}`);
+  form.style.display = "none";
+ 
+  // Clear status message
+  document.getElementById(`cubic-status-${uid}`).style.display = "none";
+}
+
+// Cancel liters editing
+function cancelLitersEdit(uid) {
+  const form = document.getElementById(`edit-liters-form-${uid}`);
+  form.style.display = "none";
+ 
+  // Clear status message
+  document.getElementById(`liters-status-${uid}`).style.display = "none";
+}
+
+// Save cubic meters reading to Firebase
+async function saveCubicReading(uid, sensorPath) {
+  const cubicInput = document.getElementById(`edit-cubic-${uid}`);
+  const statusEl = document.getElementById(`cubic-status-${uid}`);
+ 
+  const cubicValue = parseFloat(cubicInput.value);
+ 
+  if (isNaN(cubicValue) || cubicValue < 0) {
+    statusEl.textContent = "Please enter a valid positive number";
+    statusEl.className = "status-message error-message";
+    statusEl.style.display = "block";
+    return;
+  }
+ 
+  try {
+    console.log("Updating cubic meters at path:", sensorPath, "with value:", cubicValue);
+    
+    // Update cubic meters value - this will replace the old value
+    await db.ref(sensorPath).set(cubicValue);
+   
+    // Show success message
+    statusEl.textContent = "Cubic meters updated successfully!";
+    statusEl.className = "status-message success-message";
+    statusEl.style.display = "block";
+   
+    // Hide form after a delay
+    setTimeout(() => {
+      cancelCubicEdit(uid);
+    }, 2000);
+   
+  } catch (error) {
+    console.error("Error updating cubic meters:", error);
+    statusEl.textContent = "Error updating cubic meters: " + error.message;
+    statusEl.className = "status-message error-message";
+    statusEl.style.display = "block";
+  }
+}
+
+// Save liters reading to Firebase
+async function saveLitersReading(uid, sensorPath) {
+  const litersInput = document.getElementById(`edit-liters-${uid}`);
+  const statusEl = document.getElementById(`liters-status-${uid}`);
+ 
+  const litersValue = parseFloat(litersInput.value);
+ 
+  if (isNaN(litersValue) || litersValue < 0) {
+    statusEl.textContent = "Please enter a valid positive number";
+    statusEl.className = "status-message error-message";
+    statusEl.style.display = "block";
+    return;
+  }
+ 
+  try {
+    // Get the correct liters path
+    const litersPath = getLitersPath(sensorPath);
+    console.log("Updating liters at path:", litersPath, "with value:", litersValue);
+    
+    // Remove the old liters value completely from Firebase
+    await db.ref(litersPath).remove();
+    
+    // Set the new liters value
+    await db.ref(litersPath).set(litersValue);
+   
+    // Show success message
+    statusEl.textContent = "Liters updated successfully! Old value removed and new value set.";
+    statusEl.className = "status-message success-message";
+    statusEl.style.display = "block";
+   
+    // Hide form after a delay
+    setTimeout(() => {
+      cancelLitersEdit(uid);
+    }, 2000);
+   
+  } catch (error) {
+    console.error("Error updating liters:", error);
+    statusEl.textContent = "Error updating liters: " + error.message;
+    statusEl.className = "status-message error-message";
+    statusEl.style.display = "block";
+  }
+}
+
+// Logout function
+function logout() {
+  // Stop all water speed simulations
+  Object.keys(waterSpeedSimulations).forEach(uid => {
+    stopWaterSpeedSimulation(uid);
+  });
+  
+  localStorage.clear();
+  sessionStorage.clear();
+  window.location.replace("index.html");
+}
+
+// Initialize the dashboard
+loadAllUserMeters();
+</script>
+</body>
+</html>
